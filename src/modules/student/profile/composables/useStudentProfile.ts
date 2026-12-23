@@ -4,7 +4,8 @@ import type { ChangePassword, Course, skill, Student, User, UserStudent } from '
 import type { StudentProfileSection } from '../type'
 import { studentApi } from '@/api/student'
 import { userApi } from '@/api/user'
-import { renderError } from '@/utils/renderError'
+import { errorMessage } from '@/utils/renderError'
+import { useToast } from '@/shared/composables/useToast'
 
 /** the form starts empty until the profile is created */
 const emptyStudent = (): Student => ({
@@ -17,19 +18,9 @@ const emptyStudent = (): Student => ({
   student_skill: [],
 })
 
-/**
- * turns the error into one message, a 422 only has the per-field
- * messages so the first one is shown
- * @param e
- */
-const errorMessage = (e: unknown) => {
-  const parsed = renderError(e)
-
-  return parsed.message ?? Object.values(parsed.fieldErrors).flat()[0] ?? null
-}
-
 export const useStudentProfile = () => {
   const router = useRouter()
+  const toast = useToast()
   const sessionUser: User = JSON.parse(localStorage.getItem('user') ?? 'null')
 
   const user = reactive<UserStudent>({ ...sessionUser, student_info: emptyStudent() })
@@ -98,9 +89,11 @@ export const useStudentProfile = () => {
     }
 
     try {
-      if (hasProfile.value) await studentApi.editProfile(payload)
-      else await studentApi.addProfile(payload)
+      const res = hasProfile.value
+        ? await studentApi.editProfile(payload)
+        : await studentApi.addProfile(payload)
 
+      toast.success(res.message)
       await fetchProfile()
     } catch (e) {
       error.value = errorMessage(e)
@@ -126,7 +119,7 @@ export const useStudentProfile = () => {
     passwordError.value = null
 
     try {
-      await userApi.changePassword({
+      const res = await userApi.changePassword({
         oldPassword: val.oldPassword,
         newPassword: val.newPassword,
         newPassword_confirmation: val.confirmPassword,
@@ -134,6 +127,9 @@ export const useStudentProfile = () => {
 
       localStorage.removeItem('token')
       localStorage.removeItem('user')
+
+      // shown on the login page so the user knows why they were signed out
+      toast.success(`${res.message} Please sign in again.`)
 
       await router.replace({ name: 'loginPage' })
     } catch (e) {

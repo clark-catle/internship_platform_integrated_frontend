@@ -19,3 +19,17 @@ export const renderError = <F extends string = string>(e: unknown) => {
   console.error(e)
   return { message: 'Something went wrong. Please try again.', fieldErrors: {} }
 }
+
+/**
+ * turns the error into one message for a toast or a form without per-field
+ * messages, a 422 only has the per-field messages so the first one is used
+ * @param e
+ */
+export const errorMessage = (e: unknown): string => {
+  const parsed = renderError(e)
+
+  return parsed.message ?? Object.values(parsed.fieldErrors).flat()[0] ?? 'Please check the form.'
+}
+
+/** a 404 is already shown as the page's empty state, so it doesnt need a toast */
+export const isNotFound = (e: unknown) => e instanceof ApiError && e.status === 404

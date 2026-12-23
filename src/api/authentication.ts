@@ -23,7 +23,7 @@ export const auth = {
     }),
 
   logout: () =>
-    request({
+    request<never, GenericResponse>({
       endpoint: '/user/logout',
       options: { method: 'POST' },
     }),

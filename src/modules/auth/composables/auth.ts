@@ -4,6 +4,7 @@ import type { RegisterValidRole, userRole } from '@/shared/types'
 import { useRoute, useRouter } from 'vue-router'
 import { auth } from '@/api/authentication'
 import { renderError } from '@/utils/renderError'
+import { useToast } from '@/shared/composables/useToast'
 
 /**
  * the page the route guard sent the user away from, only an in-app path is
@@ -21,6 +22,7 @@ export const useSignIn = () => {
   const loading = ref(false)
   const router = useRouter()
   const route = useRoute()
+  const toast = useToast()
   const error = ref<string | null>(null)
   const fieldErrors = ref<SigninError>({})
 
@@ -34,6 +36,7 @@ export const useSignIn = () => {
 
       localStorage.setItem('token', res.token)
       localStorage.setItem('user', JSON.stringify(res.user))
+      toast.success(res.message)
 
       // if the redirect is another role's page, the route guard sends the user to its own dashboard
       await router.replace(
@@ -60,6 +63,7 @@ export const useSignUp = () => {
   const loading = ref(false)
   const error = ref<string | null>(null)
   const router = useRouter()
+  const toast = useToast()
   const fieldErrors = ref<SignupError>({})
 
   const changeRole = (value: RegisterValidRole) => {
@@ -82,7 +86,7 @@ export const useSignUp = () => {
         form.role,
       )
 
-      console.log(res.message) // message response
+      toast.success(res.message)
 
       await router.replace({ name: 'landingPage' })
     } catch (e) {

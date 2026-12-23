@@ -1,6 +1,10 @@
 import { computed, ref } from 'vue'
 import type { notification } from '../types'
 import { notificationApi } from '@/api/notification'
+import { errorMessage } from '@/utils/renderError'
+import { useToast } from './useToast'
+
+const toast = useToast()
 
 /**
  * shared by the topbar, the sidebar badge and the notification page,
@@ -21,7 +25,7 @@ const fetchNotifications = async () => {
   try {
     notifications.value = (await notificationApi.getAll()).data
   } catch (e) {
-    console.error(e)
+    toast.error(errorMessage(e))
   } finally {
     loading.value = false
   }
@@ -29,15 +33,20 @@ const fetchNotifications = async () => {
 
 const markAllRead = async () => {
   try {
-    await notificationApi.markAllRead()
+    const res = await notificationApi.markAllRead()
 
     const now = new Date().toISOString()
     notifications.value.forEach((val) => (val.read_at ??= now))
+    toast.success(res.message)
   } catch (e) {
-    console.error(e)
+    toast.error(errorMessage(e))
   }
 }
 
+/**
+ * no success toast here, it happens on every click of a notification
+ * @param id
+ */
 const markAsRead = async (id: string) => {
   const notif = notifications.value.find((val) => val.id === id)
   if (!notif || notif.read_at) return
@@ -47,17 +56,18 @@ const markAsRead = async (id: string) => {
 
     notif.read_at = res.data.read_at
   } catch (e) {
-    console.error(e)
+    toast.error(errorMessage(e))
   }
 }
 
 const removeNotification = async (id: string) => {
   try {
-    await notificationApi.remove(id)
+    const res = await notificationApi.remove(id)
 
     notifications.value = notifications.value.filter((val) => val.id !== id)
+    toast.success(res.message)
   } catch (e) {
-    console.error(e)
+    toast.error(errorMessage(e))
   }
 }
 

@@ -1,9 +1,11 @@
 import { onMounted, ref } from 'vue'
 import type { application as ApplicationType } from '@/shared/types'
 import { applicationApi } from '@/api/application'
-import { renderError } from '@/utils/renderError'
+import { errorMessage, isNotFound, renderError } from '@/utils/renderError'
+import { useToast } from '@/shared/composables/useToast'
 
 export const useApplicationDetail = (id: number) => {
+  const toast = useToast()
   const application = ref<ApplicationType>()
   const loading = ref(true)
   const resumeError = ref<string | null>(null)
@@ -12,8 +14,8 @@ export const useApplicationDetail = (id: number) => {
     try {
       application.value = (await applicationApi.getById(id)).data
     } catch (e) {
-      // not found or not the student's application, the empty state is shown
-      console.error(e)
+      // not found shows the empty state, anything else is told to the user
+      if (!isNotFound(e)) toast.error(errorMessage(e))
     } finally {
       loading.value = false
     }

@@ -3,11 +3,13 @@ import { useRoute } from 'vue-router'
 import { internshipApi } from '@/api/internship'
 import { applicationApi } from '@/api/application'
 import { studentApi } from '@/api/student'
-import { renderError } from '@/utils/renderError'
+import { errorMessage, isNotFound, renderError } from '@/utils/renderError'
+import { useToast } from '@/shared/composables/useToast'
 import type { application, internship as InternshipType, Student } from '@/shared/types'
 
 export const useInternshipDetail = () => {
   const route = useRoute()
+  const toast = useToast()
   const id = Number(route.params.id)
 
   const internship = ref<InternshipType>()
@@ -35,6 +37,8 @@ export const useInternshipDetail = () => {
     ])
 
     if (internshipRes.status === 'fulfilled') internship.value = internshipRes.value.data
+    else if (!isNotFound(internshipRes.reason))
+      toast.error(errorMessage(internshipRes.reason))
     if (studentRes.status === 'fulfilled') student.value = studentRes.value
     if (applicationRes.status === 'fulfilled') applications.value = applicationRes.value.data
 
@@ -55,6 +59,7 @@ export const useInternshipDetail = () => {
       const res = await internshipApi.apply(id, resume)
 
       applications.value.push(res.application)
+      toast.success(res.message)
 
       return true
     } catch (e) {

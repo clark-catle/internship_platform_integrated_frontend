@@ -234,6 +234,7 @@ export type LoginPayload = signInForm
 export type RegisterPayload = signUpForm & { role: RegisterValidRole }
 
 export type LoginResponse = {
+  message: string
   token: string
   user: User
 }
