@@ -1,30 +1,48 @@
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import type { filtersType, filterTypeKey } from '../type'
-import { mockStudentInternships } from '@/data/internship'
 import type { internship } from '@/shared/types'
+import { internshipApi } from '@/api/internship'
+import { renderError } from '@/utils/renderError'
 
 export const useInternship = () => {
-  const mockData = mockStudentInternships // source of the mock
-  const internships = ref(mockData) // result of the filter or search
+  const mainData = ref<internship[]>([]) // every internship from the api
+  const internships = ref<internship[]>([]) // result of the filter or search
   const loading = ref(false)
+  const error = ref<string | null>(null)
   const searchQuery = ref('')
   const filter = reactive<filtersType>({ setup: 'all', allowance: 'all' })
+
+  /**
+   * the api doesnt have a search or filter yet,
+   * so all internship is fetched once then filtered here
+   */
+  const fetchInternships = async () => {
+    loading.value = true
+    error.value = null
+
+    try {
+      const res = await internshipApi.getAll()
+
+      mainData.value = res.data
+      searchAndFilter()
+    } catch (e) {
+      error.value = renderError(e).message
+    } finally {
+      loading.value = false
+    }
+  }
 
   /**
    * filter the internship by its description, requirements, title, and title skill
    * then filtert the internship list if the filter.setup and filter.allowance isnt all value
    */
-  const search = async () => {
+  const search = () => {
     if (!searchQuery.value) {
       clearFilter()
       return
     }
 
-    loading.value = true
-
-    await searchAndFilter()
-
-    loading.value = false
+    searchAndFilter()
   }
 
   /**
@@ -33,67 +51,54 @@ export const useInternship = () => {
    * @param val
    * @returns
    */
-  const addFilter = async <K extends filterTypeKey>(key: K, val: filtersType[K]) => {
-    loading.value = true
-
+  const addFilter = <K extends filterTypeKey>(key: K, val: filtersType[K]) => {
     filter[key] = val
 
-    await searchAndFilter()
-
-    loading.value = false
+    searchAndFilter()
   }
 
-  const searchAndFilter = async () => {
-    await new Promise<void>((resolve) =>
-      setTimeout(() => {
-        /**
-         * if the `searchQuery` isnt an empty string, meaning there's something to be searched
-         * so it will be filtered, but if there no, it will just return the mock data
-         */
-        const searchResult =
-          searchQuery.value !== ''
-            ? mockData.filter(
-                (v) =>
-                  v.description.toLowerCase().includes(searchQuery.value) ||
-                  v.requirements.toLowerCase().includes(searchQuery.value) ||
-                  v.title.toLowerCase().includes(searchQuery.value) ||
-                  (v.internship_skill.length > 0 &&
-                    v.internship_skill.some((skill) => skill.name.includes(searchQuery.value))),
-              )
-            : mockData
+  const searchAndFilter = () => {
+    const query = searchQuery.value.toLowerCase()
 
-        /**
-         * if the filter value doesnt have an all, it means it would proceed to filtering,
-         * but if both is all value then it will just return the search result
-         */
-        const filterResult = Object.values(filter).some((val) => val !== 'all')
-          ? searchResult.filter(
-              (v) =>
-                (filter.allowance === 'all' || v.allowance === filter.allowance) &&
-                (filter.setup === 'all' || v.setup === filter.setup),
-            )
-          : searchResult
+    /**
+     * if the `searchQuery` isnt an empty string, meaning there's something to be searched
+     * so it will be filtered, but if there no, it will just return all the internship
+     */
+    const searchResult =
+      query !== ''
+        ? mainData.value.filter(
+            (v) =>
+              v.description.toLowerCase().includes(query) ||
+              v.requirements.toLowerCase().includes(query) ||
+              v.title.toLowerCase().includes(query) ||
+              v.internship_skill.some((skill) => skill.name.toLowerCase().includes(query)),
+          )
+        : mainData.value
 
-        internships.value = filterResult
+    /**
+     * if the filter value doesnt have an all, it means it would proceed to filtering,
+     * but if both is all value then it will just return the search result
+     */
+    const filterResult = Object.values(filter).some((val) => val !== 'all')
+      ? searchResult.filter(
+          (v) =>
+            (filter.allowance === 'all' || v.allowance === filter.allowance) &&
+            (filter.setup === 'all' || v.setup === filter.setup),
+        )
+      : searchResult
 
-        resolve()
-      }, 2000),
-    )
+    internships.value = filterResult
   }
 
   /**
    * clears the filter by making the filte.setup and filter.allowance value intno all
-   * and retaining the default value of internship list by inserting the mock data in internship
+   * and retaining the default value of internship list
    */
-  const clearFilter = async () => {
-    loading.value = true
-
+  const clearFilter = () => {
     filter.setup = 'all'
     filter.allowance = 'all'
     searchQuery.value = ''
-    internships.value = mockData
-
-    loading.value = false
+    internships.value = mainData.value
   }
 
   const countFilter = computed(() => {
@@ -105,12 +110,15 @@ export const useInternship = () => {
   })
 
   watch(searchQuery, () => {
-    if (searchQuery.value === '') internships.value = mockData
+    if (searchQuery.value === '') searchAndFilter()
   })
+
+  onMounted(fetchInternships)
 
   return {
     internships,
     loading,
+    error,
     searchQuery,
     search,
     filter,

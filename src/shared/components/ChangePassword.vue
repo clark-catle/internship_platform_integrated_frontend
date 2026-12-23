@@ -7,6 +7,11 @@ import { Lock } from '@lucide/vue'
 import { usePassword } from '../composables/usePassword'
 import type { ChangePassword } from '@/shared/types'
 
+defineProps<{
+  /** message from the backend, e.g. a wrong old password */
+  error?: string | null
+}>()
+
 const emit = defineEmits<{
   (e: 'changePassword', payload: ChangePassword): void
 }>()
@@ -18,10 +23,10 @@ const submit = () => {
 
   if (passwordNotMatch.value) passwordNotMatch.value = false
 
-  console.log('google')
-  clearForm()
+  // a copy is emitted because `clearForm` empties the same reactive form
+  emit('changePassword', { ...form })
 
-  emit('changePassword', form)
+  clearForm()
 }
 </script>
 
@@ -71,6 +76,8 @@ const submit = () => {
 
         <p v-if="passwordNotMatch" class="text-xs text-destructive">Passwords do not match</p>
       </div>
+
+      <p v-if="error" class="text-xs text-destructive">{{ error }}</p>
 
       <ButtonBase class="gradient-primary text-white border-0 rounded-xl">
         Update Password

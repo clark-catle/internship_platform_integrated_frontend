@@ -6,6 +6,7 @@ import type { internshipSetup } from '@/shared/types'
 import { RouterLink } from 'vue-router'
 import { internshipCompany } from '@/data/internship'
 import { roleFromUrl } from '@/utils/roleFromUrl'
+import CompanyLogo from './CompanyLogo.vue'
 
 const { internship, index } = defineProps<internshipCardPropType>()
 
@@ -23,7 +24,8 @@ const domainColors: Record<internshipSetup, string> = {
   'on site': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
 }
 
-const company = internshipCompany(internship.companyId)
+// the api sends the company with the internship, the mock data only has `companyId`
+const company = internship.company ?? internshipCompany(internship.companyId)
 
 const role = roleFromUrl()
 
@@ -43,12 +45,7 @@ const linkName =
       <div
         class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg text-white shadow-md gradient-primary"
       >
-        <img
-          v-if="company"
-          src="https://www.gogol.com"
-          alt=""
-          class="w-full h-full rounded-xl object-cover"
-        />
+        <CompanyLogo v-if="company" :company="company" class="w-full h-full rounded-xl" />
         <div v-else>{{ logoPlaceholder }}</div>
       </div>
       <div class="flex-1 min-w-0">

@@ -6,6 +6,7 @@ import SkillChip from '@/shared/components/SkillChip.vue'
 import { useTheme } from '@/shared/stores/useTheme'
 import { roleFromUrl } from '@/utils/roleFromUrl'
 import type { internship as internshipType, company as companyType } from '../types'
+import CompanyLogo from './CompanyLogo.vue'
 
 defineProps<{
   internship: internshipType | undefined
@@ -43,7 +44,13 @@ const viewCompanyName =
       <div class="rounded-2xl border border-border bg-card p-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="flex items-start gap-3">
+            <CompanyLogo
+              v-if="company"
+              :company="company"
+              class="h-12 w-12 shrink-0 rounded-full gradient-primary font-bold text-lg text-white"
+            />
             <div
+              v-else
               class="h-12 w-12 shrink-0 rounded-full object-cover"
               :class="[isDark ? 'bg-white' : 'bg-black']"
             />

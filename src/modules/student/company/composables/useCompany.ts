@@ -1,27 +1,56 @@
-import { ref, watch } from 'vue'
-import { mockCompanies } from '@/data/companies'
+import { onMounted, ref, watch } from 'vue'
+import type { company } from '@/shared/types'
+import { companyApi } from '@/api/company'
+import { renderError } from '@/utils/renderError'
 
 export const useCompany = () => {
-  const mainData = mockCompanies
-  const companies = ref(mainData)
+  const mainData = ref<company[]>([]) // every company from the api
+  const companies = ref<company[]>([]) // result of the search or verified filter
   const isVerified = ref(false)
   const search = ref('')
+  const loading = ref(false)
+  const error = ref<string | null>(null)
 
-  watch([search, isVerified], () => {
-    const searched = search.value
-      ? mainData.filter(
+  /**
+   * filter the companies by its name, description, and location,
+   * then only the verified one if `isVerified` is true
+   */
+  const searchAndFilter = () => {
+    const query = search.value.toLocaleLowerCase()
+
+    const searched = query
+      ? mainData.value.filter(
           (val) =>
-            val.company_name.toLocaleLowerCase().includes(search.value.toLocaleLowerCase()) ||
-            val.description.toLocaleLowerCase().includes(search.value.toLocaleLowerCase()) ||
-            val.location.city.toLocaleLowerCase().includes(search.value.toLocaleLowerCase()) ||
-            val.location.region.toLocaleLowerCase().includes(search.value.toLocaleLowerCase()),
+            val.company_name.toLocaleLowerCase().includes(query) ||
+            val.description.toLocaleLowerCase().includes(query) ||
+            val.location.city.toLocaleLowerCase().includes(query) ||
+            val.location.region.toLocaleLowerCase().includes(query),
         )
-      : mainData
+      : mainData.value
 
-    const isVerify = isVerified.value ? searched.filter((val) => val.is_verified) : searched
+    companies.value = isVerified.value ? searched.filter((val) => val.is_verified) : searched
+  }
 
-    companies.value = isVerify
+  watch([search, isVerified], searchAndFilter)
+
+  /**
+   * the api doesnt have a search or filter yet,
+   * so all company is fetched once then filtered here
+   */
+  onMounted(async () => {
+    loading.value = true
+
+    try {
+      const res = await companyApi.getAll()
+
+      mainData.value = res.data
+      searchAndFilter()
+    } catch (e) {
+      error.value = renderError(e).message
+    } finally {
+      loading.value = false
+    }
   })
 
-  return { companies, isVerified, search }
+  return { companies, isVerified, search, loading, error }
 }

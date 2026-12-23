@@ -3,9 +3,13 @@ import ToggleDarkModeButton from './ToggleDarkModeButton.vue'
 import { useTheme } from '../stores/useTheme'
 import { useNotif } from '../composables/useNotif.ts'
 import NotificationBell from './NotificationBell.vue'
+import { onMounted } from 'vue'
 
 const { isDark } = useTheme()
-const { notifications, unreadCount } = useNotif()
+const { notifications, unreadCount, fetchNotifications } = useNotif()
+
+// the topbar is in the layout of every signed in page, so the notification is fetched once here
+onMounted(fetchNotifications)
 </script>
 
 <template>

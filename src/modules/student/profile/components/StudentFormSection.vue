@@ -6,6 +6,11 @@ import { User } from '@lucide/vue'
 import { Motion } from 'motion-v'
 
 const student = defineModel<Student>('student', { required: true })
+
+defineProps<{
+  /** the basic info can only be filled in when the profile is created */
+  locked: boolean
+}>()
 </script>
 
 <template>
@@ -21,23 +26,23 @@ const student = defineModel<Student>('student', { required: true })
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="space-y-1.5">
         <LabelBase>First Name</LabelBase>
-        <InputBase v-model="student.name.first_name" disabled class="rounded-xl bg-muted" />
+        <InputBase v-model="student.name.first_name" :disabled="locked" class="rounded-xl" :class="{ 'bg-muted': locked }" />
       </div>
       <div class="space-y-1.5">
         <LabelBase>Last Name</LabelBase>
-        <InputBase v-model="student.name.last_name" disabled class="rounded-xl bg-muted" />
+        <InputBase v-model="student.name.last_name" :disabled="locked" class="rounded-xl" :class="{ 'bg-muted': locked }" />
       </div>
       <div class="space-y-1.5">
         <LabelBase>Cellphone Number</LabelBase>
-        <InputBase v-model="student.cellphone_number" disabled class="rounded-xl bg-muted" />
+        <InputBase v-model="student.cellphone_number" :disabled="locked" class="rounded-xl" :class="{ 'bg-muted': locked }" />
       </div>
       <div class="space-y-1.5">
         <LabelBase>City</LabelBase>
-        <InputBase v-model="student.location.city" disabled class="rounded-xl bg-muted" />
+        <InputBase v-model="student.location.city" :disabled="locked" class="rounded-xl" :class="{ 'bg-muted': locked }" />
       </div>
       <div class="space-y-1.5">
         <LabelBase>Region</LabelBase>
-        <InputBase v-model="student.location.region" disabled class="rounded-xl bg-muted" />
+        <InputBase v-model="student.location.region" :disabled="locked" class="rounded-xl" :class="{ 'bg-muted': locked }" />
       </div>
     </div>
   </Motion>

@@ -92,6 +92,8 @@ export type internship = {
   duration_unit: internshipDurationUnit
   internship_skill: skill[]
   companyId?: number
+  /** only sent by the api when the company was loaded with the internship */
+  company?: company
   deleted_at?: string | null
   admin_deleted_at?: string | null
   admin_deleted_by?: number | null
@@ -109,7 +111,8 @@ export type company = {
   website: string
   is_verified: boolean
   location: LocationType
-  logo_url: string
+  /** the api doesnt send it, the logo is fetched through `/company/{id}/logo` */
+  logo_url?: string
   internshipId?: number[]
 }
 
@@ -119,7 +122,8 @@ export type LocationType = {
 }
 
 export type notification = {
-  id: number
+  /** uuid from the backend */
+  id: string
   data: notificationData
   read_at: string | null
   created_at: string
@@ -127,7 +131,8 @@ export type notification = {
 
 export type notificationData = {
   type: notificationDataType
-  application_id: number
+  /** missing on notifications that arent about an application, e.g. company verification */
+  application_id?: number
   title: string
   message: string
 }
@@ -141,6 +146,8 @@ export type application = {
   applied_at: string
   internshipId?: number
   student?: Student
+  /** the api sends the internship (with its company) instead of `internshipId` */
+  internship?: internship
 }
 
 export type User = {
@@ -167,7 +174,7 @@ export type Student = {
   }
   school: string
   cellphone_number: string
-  course: Course
+  course: Course | null
   location: LocationType
   student_skill: skill[]
 }
@@ -232,3 +239,23 @@ export type LoginResponse = {
 }
 
 export type GenericResponse = { message: string }
+
+/** laravel wraps every `JsonResource` and resource collection in `data` */
+export type DataResponse<T> = { data: T }
+
+export type StudentPayload = {
+  first_name: string
+  last_name: string
+  region: string
+  city: string
+  cellphone_number: string
+  school: string
+  course_id: number | null
+  skills_id: number[]
+}
+
+export type ChangePasswordPayload = {
+  oldPassword: string
+  newPassword: string
+  newPassword_confirmation: string
+}

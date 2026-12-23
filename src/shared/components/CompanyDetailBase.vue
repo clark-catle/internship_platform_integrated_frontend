@@ -4,6 +4,7 @@ import { ArrowLeft, BadgeCheck, BadgeX, Globe, MapPin } from '@lucide/vue'
 import EmptyStateBase from '@/shared/components/EmptyStateBase.vue'
 import { roleFromUrl } from '@/utils/roleFromUrl'
 import type { company as CompanyType, internship as InternshipType } from '../types'
+import CompanyLogo from './CompanyLogo.vue'
 
 defineProps<{
   company: CompanyType | undefined
@@ -42,10 +43,9 @@ const internshipPage =
     <template v-else>
       <div class="rounded-2xl border border-border bg-card p-6">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-          <img
-            :src="company.logo_url"
-            :alt="company.company_name"
-            class="h-16 w-16 shrink-0 rounded-2xl object-cover"
+          <CompanyLogo
+            :company="company"
+            class="h-16 w-16 shrink-0 rounded-2xl gradient-primary text-2xl font-bold text-white"
           />
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">

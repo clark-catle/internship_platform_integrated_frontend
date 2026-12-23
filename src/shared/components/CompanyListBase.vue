@@ -4,6 +4,7 @@ import { BadgeCheck, Building2, MapPin } from '@lucide/vue'
 import type { company } from '../types'
 import SearchCompany from './SearchCompany.vue'
 import { roleFromUrl } from '@/utils/roleFromUrl.ts'
+import CompanyLogo from './CompanyLogo.vue'
 
 const search = defineModel<string>('search', { required: true })
 const isVerified = defineModel<boolean>('isVerified', { required: true })
@@ -44,10 +45,9 @@ const linkName =
         class="card-hover flex flex-col rounded-2xl border border-border bg-card p-5"
       >
         <div class="flex items-start gap-4">
-          <img
-            :src="c.logo_url"
-            :alt="c.company_name"
-            class="h-11 w-11 shrink-0 rounded-xl object-cover"
+          <CompanyLogo
+            :company="c"
+            class="h-11 w-11 shrink-0 rounded-xl gradient-primary font-bold text-white"
           />
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">

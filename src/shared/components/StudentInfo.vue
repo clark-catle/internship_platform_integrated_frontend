@@ -20,7 +20,7 @@ const { student } = defineProps<{ student: Student }>()
       <div>
         <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Course</dt>
         <dd class="mt-0.5 text-sm text-card-foreground">
-          {{ student.course.name }}
+          {{ student.course?.name ?? '—' }}
         </dd>
       </div>
       <div>

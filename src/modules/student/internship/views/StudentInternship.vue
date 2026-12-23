@@ -4,8 +4,17 @@ import SearchFilterPanel from '../components/SearchFilterPanel.vue'
 import { useInternship } from '../composables/useInternship.ts'
 import InternshipListBase from '@/shared/components/InternshipListBase.vue'
 
-const { internships, loading, searchQuery, search, filter, addFilter, clearFilter, countFilter } =
-  useInternship()
+const {
+  internships,
+  loading,
+  error,
+  searchQuery,
+  search,
+  filter,
+  addFilter,
+  clearFilter,
+  countFilter,
+} = useInternship()
 </script>
 
 <template>
@@ -39,6 +48,8 @@ const { internships, loading, searchQuery, search, filter, addFilter, clearFilte
           @addFilter="addFilter"
         />
       </div>
+
+      <p v-if="error" class="mb-6 text-sm text-destructive">{{ error }}</p>
 
       <InternshipListBase :internships="internships" :loading="loading" />
     </div>

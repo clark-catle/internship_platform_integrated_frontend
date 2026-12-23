@@ -6,20 +6,25 @@ import { useApplicationDetail } from '../composables/useApplicationDetail'
 import TimelineTracker from '../components/TimelineTracker.vue'
 import EmptyStateBase from '@/shared/components/EmptyStateBase.vue'
 import { AnimatePresence, Motion } from 'motion-v'
-import { mockCompanies } from '@/data/companies.ts'
-import { applicationInternship } from '@/data/applications.ts'
+import { computed } from 'vue'
 import ApplicationStatusBadge from '@/shared/components/ApplicationStatusBadge.vue'
+import CompanyLogo from '@/shared/components/CompanyLogo.vue'
+import LoadingBase from '@/shared/components/LoadingBase.vue'
 
 const route = useRoute()
-const { application } = useApplicationDetail(Number(route.params.id))
+const { application, loading, resumeError, openResume } = useApplicationDetail(
+  Number(route.params.id),
+)
 
-const internship = applicationInternship(application?.internshipId)
+const internship = computed(() => application.value?.internship)
 
-const companyOfInternship = mockCompanies.find((val) => val.id === internship?.companyId)!
+const companyOfInternship = computed(() => internship.value?.company)
 </script>
 
 <template>
-  <AnimatePresence>
+  <LoadingBase v-if="loading" />
+
+  <AnimatePresence v-else>
     <Motion
       :initial="{ opacity: 0, y: 15 }"
       :animate="{ opacity: 1, y: 0 }"
@@ -45,11 +50,10 @@ const companyOfInternship = mockCompanies.find((val) => val.id === internship?.c
           <div class="rounded-2xl border border-border bg-card p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div class="flex items-center gap-3">
-                <img
-                  v-if="companyOfInternship?.logo_url"
-                  :src="companyOfInternship.logo_url"
-                  :alt="companyOfInternship.company_name"
-                  class="h-12 w-12 shrink-0 rounded-xl object-cover"
+                <CompanyLogo
+                  v-if="companyOfInternship"
+                  :company="companyOfInternship"
+                  class="h-12 w-12 shrink-0 rounded-xl gradient-primary font-bold text-white"
                 />
                 <div>
                   <h1 class="text-lg font-semibold text-card-foreground">
@@ -119,12 +123,16 @@ const companyOfInternship = mockCompanies.find((val) => val.id === internship?.c
 
           <div class="rounded-2xl border border-border bg-card p-6">
             <h2 class="mb-3 text-base font-semibold text-card-foreground">Your submitted resume</h2>
-            <div
-              class="flex items-center gap-2 rounded-xl border border-border px-4 py-3 text-sm text-card-foreground"
+            <button
+              type="button"
+              class="flex w-full items-center gap-2 rounded-xl border border-border px-4 py-3 text-sm text-card-foreground hover:bg-secondary"
+              @click="openResume"
             >
               <FileText class="h-4 w-4 text-muted-foreground" />
-              No resume on file
-            </div>
+              View submitted resume
+            </button>
+
+            <p v-if="resumeError" class="mt-2 text-xs text-destructive">{{ resumeError }}</p>
           </div>
         </template>
       </div>

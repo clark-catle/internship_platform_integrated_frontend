@@ -23,23 +23,37 @@ export class ApiError<F extends string = string> extends Error {
  * @param param0
  * @returns
  */
-export const request = async <T = unknown, R = unknown>({
-  endpoint,
-  body,
-  version = 'v1',
-  options = {},
-}: requestArg<T>): Promise<R> => {
+export const request = async <T = unknown, R = unknown>(arg: requestArg<T>): Promise<R> => {
+  const res = await send(arg)
+
+  return res.json()
+}
+
+/**
+ * for endpoints that stream a file (resume, logo), the bearer token is still needed
+ * so it cant be a plain `<a href>` or `<img src>`, turn the blob into an object url to show it
+ */
+export const requestFile = async (endpoint: string, version = 'v1'): Promise<Blob> => {
+  const res = await send({ endpoint, version })
+
+  return res.blob()
+}
+
+const send = async <T>({ endpoint, body, version = 'v1', options = {} }: requestArg<T>) => {
   const token = localStorage.getItem('token')
+
+  // the browser sets the multipart content type with its boundary for FormData
+  const isFormData = body instanceof FormData
 
   const res = await fetch(`${BASE_URL}/${version}${endpoint}`, {
     ...options,
     headers: {
-      'Content-Type': 'application/json',
+      ...(!isFormData && { 'Content-Type': 'application/json' }),
       Accept: 'application/json',
       ...(token && { Authorization: `Bearer ${token}` }),
       ...options.headers,
     },
-    ...(body && { body: JSON.stringify(body) }),
+    ...(body && { body: isFormData ? body : JSON.stringify(body) }),
   })
 
   if (!res.ok) {
@@ -47,5 +61,5 @@ export const request = async <T = unknown, R = unknown>({
     throw new ApiError(res.status, errorBody)
   }
 
-  return res.json()
+  return res
 }

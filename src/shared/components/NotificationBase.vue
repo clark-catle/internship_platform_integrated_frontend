@@ -12,6 +12,7 @@ defineProps<{
 
 defineEmits<{
   markAllRead: []
+  markAsRead: [id: string]
 }>()
 </script>
 
@@ -48,6 +49,7 @@ defineEmits<{
           :key="notification.id"
           :notification="notification"
           :index="i"
+          @click="$emit('markAsRead', notification.id)"
         />
       </div>
     </div>

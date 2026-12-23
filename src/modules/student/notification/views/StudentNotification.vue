@@ -2,7 +2,7 @@
 import NotificationBase from '@/shared/components/NotificationBase.vue'
 import { useNotif } from '@/shared/composables/useNotif'
 
-const { notifications, unreadCount, markAllRead } = useNotif()
+const { notifications, unreadCount, markAllRead, markAsRead } = useNotif()
 </script>
 
 <template>
@@ -10,5 +10,6 @@ const { notifications, unreadCount, markAllRead } = useNotif()
     :unread-count="unreadCount"
     :notifications="notifications"
     @markAllRead="markAllRead"
+    @markAsRead="markAsRead"
   />
 </template>

@@ -5,7 +5,7 @@ import { Motion } from 'motion-v'
 import { useSkill } from '../composables/useSkill'
 import { useCourse } from '../composables/useCourse'
 import { onMounted } from 'vue'
-import type { UserStudent } from '@/shared/types'
+import type { Course, skill, UserStudent } from '@/shared/types'
 import SkillChip from '@/shared/components/SkillChip.vue'
 
 const { searchSkill, skillResult, showSkillChoices } = useSkill()
@@ -14,23 +14,23 @@ const { searchCourse, courseResult, showCourseChoices } = useCourse()
 const user = defineModel<UserStudent>('user', { required: true })
 
 const emit = defineEmits<{
-  (e: 'addSkill', id: number): void
+  (e: 'addSkill', skill: skill): void
   (e: 'removeSkill', id: number): void
-  (e: 'addCourse', id: number): void
+  (e: 'addCourse', course: Course): void
 }>()
 
-const addCourse = (id: number, name: string) => {
+const addCourse = (course: Course) => {
   showCourseChoices.value = false
-  searchCourse.value = name
-  emit('addCourse', id)
+  searchCourse.value = course.name
+  emit('addCourse', course)
 }
 
-const addSkill = (id: number) => {
+const addSkill = (skill: skill) => {
   showSkillChoices.value = false
-  emit('addSkill', id)
+  emit('addSkill', skill)
 }
 
-onMounted(() => (searchCourse.value = user.value.student_info.course.name))
+onMounted(() => (searchCourse.value = user.value.student_info.course?.name ?? ''))
 </script>
 
 <template>
@@ -71,7 +71,7 @@ onMounted(() => (searchCourse.value = user.value.student_info.course.name))
               v-for="course in courseResult"
               :key="course.id"
               type="button"
-              @click="addCourse(course.id, course.name)"
+              @click="addCourse(course)"
               class="w-full text-left px-3 py-2 rounded-xl text-sm text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
             >
               {{ course.name }}
@@ -101,7 +101,7 @@ onMounted(() => (searchCourse.value = user.value.student_info.course.name))
             v-for="skill in skillResult"
             :key="skill.id"
             type="button"
-            @click="addSkill(skill.id)"
+            @click="addSkill(skill)"
             class="w-full text-left px-3 py-2 rounded-xl text-sm text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
           >
             {{ skill.name }}

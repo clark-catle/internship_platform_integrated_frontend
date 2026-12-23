@@ -1,9 +1,17 @@
 import { reactive, ref } from 'vue'
 import type { SigninError, signInForm, SignupError, signUpForm } from '../types'
 import type { RegisterValidRole, userRole } from '@/shared/types'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { auth } from '@/api/authentication'
 import { renderError } from '@/utils/renderError'
+
+/**
+ * the page the route guard sent the user away from, only an in-app path is
+ * accepted so `?redirect=https://evil.com` or `//evil.com` cant leave the site
+ * @param value
+ */
+const safeRedirect = (value: unknown) =>
+  typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : null
 
 export const useSignIn = () => {
   const form = reactive<signInForm>({
@@ -12,6 +20,7 @@ export const useSignIn = () => {
   })
   const loading = ref(false)
   const router = useRouter()
+  const route = useRoute()
   const error = ref<string | null>(null)
   const fieldErrors = ref<SigninError>({})
 
@@ -26,7 +35,10 @@ export const useSignIn = () => {
       localStorage.setItem('token', res.token)
       localStorage.setItem('user', JSON.stringify(res.user))
 
-      await router.replace({ name: `${res.user.role}Dashboard` })
+      // if the redirect is another role's page, the route guard sends the user to its own dashboard
+      await router.replace(
+        safeRedirect(route.query.redirect) ?? { name: `${res.user.role}Dashboard` },
+      )
     } catch (e) {
       const parsed = renderError<keyof signInForm>(e)
       error.value = parsed.message

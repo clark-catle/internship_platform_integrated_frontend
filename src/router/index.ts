@@ -1,5 +1,15 @@
 import LandingPage from '@/modules/landing/views/LandingPage.vue'
 import { createRouter, createWebHistory } from 'vue-router'
+import type { User, userRole } from '@/shared/types'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** only a signed in user with this role can open it, the child routes inherit it */
+    role?: userRole
+    /** a signed in user is sent to its own dashboard instead, e.g. login and register */
+    guestOnly?: boolean
+  }
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -13,16 +23,19 @@ const router = createRouter({
       path: '/login',
       name: 'loginPage',
       component: () => import('@/modules/auth/views/LoginPage.vue'),
+      meta: { guestOnly: true },
     },
     {
       path: '/register',
       name: 'registerPage',
       component: () => import('@/modules/auth/views/RegistrationPage.vue'),
+      meta: { guestOnly: true },
     },
     {
       path: '/student',
       component: () => import('@/layouts/NavbarBaseLayout.vue'),
       redirect: { name: 'studentDashboard' },
+      meta: { role: 'student' },
       children: [
         {
           path: 'dashboard',
@@ -79,6 +92,7 @@ const router = createRouter({
       path: '/company',
       component: () => import('@/layouts/NavbarBaseLayout.vue'),
       redirect: { name: 'companyDashboard' },
+      meta: { role: 'company' },
       children: [
         {
           path: 'dashboard',
@@ -118,6 +132,7 @@ const router = createRouter({
       path: '/admin',
       component: () => import('@/layouts/NavbarBaseLayout.vue'),
       redirect: { name: 'adminDashboard' },
+      meta: { role: 'admin' },
       children: [
         {
           path: 'dashboard',
@@ -185,6 +200,37 @@ const router = createRouter({
       ],
     },
   ],
+})
+
+/**
+ * the signed in user saved by the login, `null` when there's no token
+ * or the saved user is missing or broken
+ */
+const signedInUser = (): User | null => {
+  if (!localStorage.getItem('token')) return null
+
+  try {
+    return JSON.parse(localStorage.getItem('user') ?? 'null')
+  } catch {
+    return null
+  }
+}
+
+/**
+ * - a signed out user on a role page is sent to the login, then back to that page after signing in
+ * - a signed in user on another role's page, or on login and register, is sent to its own dashboard
+ *
+ * this only guards the pages, the backend still checks the token and the role on every request
+ */
+router.beforeEach((to) => {
+  const user = signedInUser()
+
+  if (to.meta.role && !user) return { name: 'loginPage', query: { redirect: to.fullPath } }
+
+  if (!user) return
+
+  if ((to.meta.role && to.meta.role !== user.role) || to.meta.guestOnly)
+    return { name: `${user.role}Dashboard` }
 })
 
 export default router

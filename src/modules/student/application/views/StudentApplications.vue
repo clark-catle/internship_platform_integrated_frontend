@@ -4,12 +4,11 @@ import { useApplication } from '../composables/useApplications'
 import { Building2, Calendar, FileText } from '@lucide/vue'
 import { AnimatePresence, Motion } from 'motion-v'
 import { formatDistanceToNow } from 'date-fns'
-import { applicationInternship } from '@/data/applications.ts'
-import { internshipCompany } from '@/data/internship.ts'
 import type { applicationStatusTab } from '@/shared/types/index.ts'
 import ApplicationStatusBadge from '@/shared/components/ApplicationStatusBadge.vue'
 
-const { applications, filteredApplication, loading, activeTab, changeTab } = useApplication()
+const { applications, filteredApplication, loading, error, activeTab, changeTab } =
+  useApplication()
 
 const count = (val: applicationStatusTab) =>
   val === 'all'
@@ -17,10 +16,6 @@ const count = (val: applicationStatusTab) =>
     : applications.value.filter((app) => app.status === val).length
 
 const tabs: applicationStatusTab[] = ['all', 'pending', 'in review', 'accepted', 'rejected']
-
-const internship = (id: number | undefined) => applicationInternship(id)
-
-const company = (id: number | undefined) => internshipCompany(internship(id)?.companyId)
 </script>
 
 <template>
@@ -68,7 +63,7 @@ const company = (id: number | undefined) => internshipCompany(internship(id)?.co
         v-else-if="applications.length === 0"
         :icon="FileText"
         title="No applications yet"
-        description="Start applying to internships and track your progress here."
+        :description="error ?? 'Start applying to internships and track your progress here.'"
       />
 
       <div v-else class="space-y-4">
@@ -89,17 +84,17 @@ const company = (id: number | undefined) => internshipCompany(internship(id)?.co
               <div
                 class="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center text-white font-bold text-sm shrink-0"
               >
-                {{ company(application.internshipId)?.company_name[0]?.toUpperCase() }}
+                {{ application.internship?.company?.company_name[0]?.toUpperCase() }}
               </div>
 
               <div class="flex-1 min-w-0">
                 <p class="font-semibold text-foreground truncate">
-                  {{ internship(application.internshipId)?.title }}
+                  {{ application.internship?.title }}
                 </p>
                 <div class="flex items-center gap-2 mt-0.5">
                   <span class="text-xs text-muted-foreground flex items-center gap-1">
                     <Building2 class="w-3 h-3" />
-                    {{ company(application.internshipId)?.company_name }}
+                    {{ application.internship?.company?.company_name }}
                   </span>
 
                   <span class="text-xs text-muted-foreground flex items-center gap-1">

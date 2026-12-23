@@ -15,7 +15,7 @@ export const useManageStudents = () => {
         (val) =>
           val.name.first_name.toLowerCase().includes(search.value.toLowerCase()) ||
           val.name.last_name.toLowerCase().includes(search.value.toLowerCase()) ||
-          val.course.name.toLowerCase().includes(search.value.toLowerCase()) ||
+          (val.course?.name ?? '').toLowerCase().includes(search.value.toLowerCase()) ||
           val.location.city.toLowerCase().includes(search.value.toLowerCase()) ||
           val.location.region.toLowerCase().includes(search.value.toLowerCase()) ||
           (val.student_skill.length > 0 &&

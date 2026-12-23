@@ -3,7 +3,7 @@ import { Briefcase, CheckCircle, XCircle } from '@lucide/vue'
 
 export const mockStudentNotifications: notification[] = [
   {
-    id: 1,
+    id: '1',
     data: {
       type: 'success',
       application_id: 101,
@@ -15,7 +15,7 @@ export const mockStudentNotifications: notification[] = [
     created_at: '2026-09-12T10:00:00+08:00',
   },
   {
-    id: 2,
+    id: '2',
     data: {
       type: 'success',
       application_id: 103,
@@ -27,7 +27,7 @@ export const mockStudentNotifications: notification[] = [
     created_at: '2026-07-31T09:12:00+08:00',
   },
   {
-    id: 3,
+    id: '3',
     data: {
       type: 'warning',
       application_id: 104,
@@ -39,7 +39,7 @@ export const mockStudentNotifications: notification[] = [
     created_at: '2026-07-10T18:40:00+08:00',
   },
   {
-    id: 4,
+    id: '4',
     data: {
       type: 'success',
       application_id: 105,
@@ -51,7 +51,7 @@ export const mockStudentNotifications: notification[] = [
     created_at: '2026-09-10T16:20:00+08:00',
   },
   {
-    id: 5,
+    id: '5',
     data: {
       type: 'success',
       application_id: 102,
@@ -63,7 +63,7 @@ export const mockStudentNotifications: notification[] = [
     created_at: '2026-09-05T14:02:00+08:00',
   },
   {
-    id: 6,
+    id: '6',
     data: {
       type: 'info',
       application_id: 101,
@@ -75,7 +75,7 @@ export const mockStudentNotifications: notification[] = [
     created_at: '2026-08-15T07:30:00+08:00',
   },
   {
-    id: 7,
+    id: '7',
     data: {
       type: 'info',
       application_id: 101,
@@ -86,7 +86,7 @@ export const mockStudentNotifications: notification[] = [
     created_at: '2026-08-20T09:20:00+08:00',
   },
   {
-    id: 8,
+    id: '8',
     data: {
       type: 'info',
       application_id: 103,
@@ -118,7 +118,7 @@ export const notificationTypeIcons: Record<notificationDataType, notificationIco
 
 export const mockCompanyNotifications: notification[] = [
   {
-    id: 1,
+    id: '1',
     data: {
       type: 'success',
       application_id: 301,
@@ -129,7 +129,7 @@ export const mockCompanyNotifications: notification[] = [
     created_at: '2026-09-18T09:00:00+08:00',
   },
   {
-    id: 2,
+    id: '2',
     data: {
       type: 'success',
       application_id: 302,
@@ -140,7 +140,7 @@ export const mockCompanyNotifications: notification[] = [
     created_at: '2026-09-10T11:30:00+08:00',
   },
   {
-    id: 3,
+    id: '3',
     data: {
       type: 'info',
       application_id: 303,
@@ -152,7 +152,7 @@ export const mockCompanyNotifications: notification[] = [
     created_at: '2026-09-02T14:20:00+08:00',
   },
   {
-    id: 4,
+    id: '4',
     data: {
       type: 'warning',
       application_id: 304,
@@ -164,7 +164,7 @@ export const mockCompanyNotifications: notification[] = [
     created_at: '2026-08-21T09:00:00+08:00',
   },
   {
-    id: 5,
+    id: '5',
     data: {
       type: 'success',
       application_id: 305,
@@ -175,7 +175,7 @@ export const mockCompanyNotifications: notification[] = [
     created_at: '2026-08-01T10:15:00+08:00',
   },
   {
-    id: 6,
+    id: '6',
     data: {
       type: 'warning',
       application_id: 0,
@@ -187,7 +187,7 @@ export const mockCompanyNotifications: notification[] = [
     created_at: '2026-07-15T09:30:00+08:00',
   },
   {
-    id: 7,
+    id: '7',
     data: {
       type: 'info',
       application_id: 0,
@@ -198,7 +198,7 @@ export const mockCompanyNotifications: notification[] = [
     created_at: '2026-06-01T07:45:00+08:00',
   },
   {
-    id: 8,
+    id: '8',
     data: {
       type: 'info',
       application_id: 306,
@@ -212,7 +212,7 @@ export const mockCompanyNotifications: notification[] = [
 
 export const mockAdminNotifications: notification[] = [
   {
-    id: 1,
+    id: '1',
     data: {
       type: 'success',
       application_id: 0,
@@ -223,7 +223,7 @@ export const mockAdminNotifications: notification[] = [
     created_at: '2026-09-20T09:00:00+08:00',
   },
   {
-    id: 2,
+    id: '2',
     data: {
       type: 'warning',
       application_id: 0,
@@ -235,7 +235,7 @@ export const mockAdminNotifications: notification[] = [
     created_at: '2026-07-09T15:00:00+08:00',
   },
   {
-    id: 3,
+    id: '3',
     data: {
       type: 'warning',
       application_id: 0,
@@ -247,7 +247,7 @@ export const mockAdminNotifications: notification[] = [
     created_at: '2026-07-10T09:00:00+08:00',
   },
   {
-    id: 4,
+    id: '4',
     data: {
       type: 'info',
       application_id: 0,
@@ -258,7 +258,7 @@ export const mockAdminNotifications: notification[] = [
     created_at: '2026-06-08T07:45:00+08:00',
   },
   {
-    id: 5,
+    id: '5',
     data: {
       type: 'info',
       application_id: 0,
@@ -269,7 +269,7 @@ export const mockAdminNotifications: notification[] = [
     created_at: '2026-08-05T09:40:00+08:00',
   },
   {
-    id: 6,
+    id: '6',
     data: {
       type: 'info',
       application_id: 0,

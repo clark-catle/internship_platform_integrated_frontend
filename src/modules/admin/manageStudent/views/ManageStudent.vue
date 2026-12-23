@@ -34,7 +34,7 @@ const { students, search, viewingId, viewingInfo } = useManageStudents()
           <h3 class="truncate text-sm font-semibold text-card-foreground">
             {{ s.name.first_name }} {{ s.name.last_name }}
           </h3>
-          <p class="truncate text-xs text-muted-foreground">{{ s.course.name }}</p>
+          <p class="truncate text-xs text-muted-foreground">{{ s.course?.name ?? '—' }}</p>
         </div>
       </button>
     </div>
@@ -55,7 +55,7 @@ const { students, search, viewingId, viewingInfo } = useManageStudents()
             <h4 class="text-base font-semibold text-card-foreground">
               {{ viewingInfo.name.first_name }} {{ viewingInfo.name.last_name }}
             </h4>
-            <p class="text-sm text-muted-foreground">{{ viewingInfo.course.name }}</p>
+            <p class="text-sm text-muted-foreground">{{ viewingInfo.course?.name ?? '—' }}</p>
           </div>
         </div>
 
